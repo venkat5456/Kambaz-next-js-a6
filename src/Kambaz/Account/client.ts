@@ -89,7 +89,7 @@ export const findUsersByRole = async (role: string) => {
 };
 
 export const findUsersByPartialName = async (name: string) => {
-  const response = await axios.get(`${USERS_API}?name=${name}`);
+  const response = await axiosWithCredentials.get(`${USERS_API}?name=${name}`);
   return response.data;
 };
 
@@ -104,6 +104,6 @@ export const deleteUser = async (userId: string) => {
 };
 
 export const createUser = async (user: any) => {
-  const { data } = await axios.post(USERS_API, user, { withCredentials: true });
+  const { data } = await axiosWithCredentials.post(USERS_API, user, { withCredentials: true });
   return data;
 };
