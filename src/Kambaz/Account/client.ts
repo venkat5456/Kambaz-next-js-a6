@@ -8,54 +8,98 @@ const axiosWithCredentials = axios.create({
   withCredentials: true,
 });
 
+// ----------------------
+// Authentication
+// ----------------------
 export const signin = async (credentials: any) => {
-  const response = await axiosWithCredentials.post(
+  const { data } = await axiosWithCredentials.post(
     `${USERS_API}/signin`,
-    credentials,
-    { withCredentials: true }
+    credentials
   );
-  return response.data;
-};
-
-// ----------------------
-// Signup with validation
-// ----------------------
-export const signup = async (user: any) => {
-  // Client-side validation
-  if (!user.username || user.username.trim() === "") {
-    throw new Error("Username is required");
-  }
-  if (!user.firstName || user.firstName.trim() === "") {
-    throw new Error("First name is required");
-  }
-
-  const response = await axiosWithCredentials.post(`${USERS_API}/signup`, user);
-  return response.data;
-};
-
-// ----------------------
-// Update user with optional client validation
-// ----------------------
-export const updateUser = async (user: any) => {
-  // Optional: prevent updating user to have empty username
-  if (!user.username || user.username.trim() === "") {
-    throw new Error("Username cannot be empty");
-  }
-
-  const response = await axiosWithCredentials.put(`${USERS_API}/${user._id}`, user);
-  return response.data;
-};
-
-export const profile = async () => {
-  const response = await axiosWithCredentials.post(`${USERS_API}/profile`);
-  return response.data;
+  return data;
 };
 
 export const signout = async () => {
-  const response = await axiosWithCredentials.post(`${USERS_API}/signout`);
-  return response.data;
+  const { data } = await axiosWithCredentials.post(`${USERS_API}/signout`);
+  return data;
 };
 
+export const profile = async () => {
+  const { data } = await axiosWithCredentials.post(`${USERS_API}/profile`);
+  return data;
+};
+
+// ----------------------
+// Signup
+// ----------------------
+export const signup = async (user: any) => {
+  if (!user.username?.trim()) throw new Error("Username is required");
+  if (!user.firstName?.trim()) throw new Error("First name is required");
+
+  const { data } = await axiosWithCredentials.post(`${USERS_API}/signup`, user);
+  return data;
+};
+
+// ----------------------
+// Users
+// ----------------------
+export const updateUser = async (user: any) => {
+  if (!user.username?.trim()) {
+    throw new Error("Username cannot be empty");
+  }
+
+  const { data } = await axiosWithCredentials.put(
+    `${USERS_API}/${user._id}`,
+    user
+  );
+  return data;
+};
+
+export const findAllUsers = async () => {
+  const { data } = await axiosWithCredentials.get(USERS_API, {
+    headers: { "Cache-Control": "no-cache" },
+  });
+
+  return data.filter(
+    (u: any) => u.username?.trim() && u.firstName?.trim()
+  );
+};
+
+export const findUsersByRole = async (role: string) => {
+  const { data } = await axiosWithCredentials.get(
+    `${USERS_API}?role=${role}`,
+    {
+      headers: { "Cache-Control": "no-cache" },
+    }
+  );
+  return data;
+};
+
+export const findUsersByPartialName = async (name: string) => {
+  const { data } = await axiosWithCredentials.get(`${USERS_API}?name=${name}`);
+  return data;
+};
+
+export const findUserById = async (id: string) => {
+  const { data } = await axiosWithCredentials.get(`${USERS_API}/${id}`);
+  return data;
+};
+
+export const deleteUser = async (userId: string) => {
+  const { data } = await axiosWithCredentials.delete(
+    `${USERS_API}/${userId}`
+  );
+  return data;
+};
+
+export const createUser = async (user: any) => {
+  const { data } = await axiosWithCredentials.post(USERS_API, user);
+  return data;
+};
+
+// ----------------------
+// Courses
+// ----------------------
 export const findMyCourses = async () => {
   const { data } = await axiosWithCredentials.get(
     `${USERS_API}/current/courses`
@@ -63,47 +107,7 @@ export const findMyCourses = async () => {
   return data;
 };
 
-// ✅ FIXED: Create course should use /api/courses, not /api/users/current/courses
 export const createCourse = async (course: any) => {
   const { data } = await axiosWithCredentials.post(COURSES_API, course);
-  return data;
-};
-
-export const findAllUsers = async () => {
-  const response = await axiosWithCredentials.get(USERS_API, {
-    headers: { "Cache-Control": "no-cache" },
-  });
-  // Filter out users without a username or firstName
-  const validUsers = response.data.filter(
-    (user: any) => user.username && user.username.trim() !== "" && user.firstName && user.firstName.trim() !== ""
-  );
-  return validUsers;
-};
-
-
-export const findUsersByRole = async (role: string) => {
-  const response = await axiosWithCredentials.get(`${USERS_API}?role=${role}`, {
-    headers: { "Cache-Control": "no-cache" },
-  });
-  return response.data;
-};
-
-export const findUsersByPartialName = async (name: string) => {
-  const response = await axiosWithCredentials.get(`${USERS_API}?name=${name}`);
-  return response.data;
-};
-
-export const findUserById = async (id: string) => {
-  const response = await axios.get(`${USERS_API}/${id}`);
-  return response.data;
-};
-
-export const deleteUser = async (userId: string) => {
-  const response = await axios.delete(`${USERS_API}/${userId}`);
-  return response.data;
-};
-
-export const createUser = async (user: any) => {
-  const { data } = await axiosWithCredentials.post(USERS_API, user, { withCredentials: true });
   return data;
 };
